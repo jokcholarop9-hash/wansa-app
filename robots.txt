@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jokcholarop9-hash.github.io/wansa-app/sitemap.xml
