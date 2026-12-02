@@ -59,7 +59,7 @@
       <img src="../assets/wansa-icon-192.png" width="56" height="56" alt="ونسة">
       <div>
         <h1>ونسة</h1>
-        <p>دردشة سودانية · الإصدار 1.5.0</p>
+        <p>دردشة سودانية · الإصدار 1.5.2</p>
       </div>
     </header>
     <section class="card">
@@ -81,7 +81,8 @@
           <div class="txt"><b>تثبيت</b><span>اضغط تثبيت، وبعدها افتح ونسة.</span></div>
         </li>
       </ol>
-      <p class="old">تلفون قديم ما بيدعم 64-بت؟ <a href="https://ynfufmznhrdoggiyjrkx.supabase.co/storage/v1/object/public/releases/wansa-live-armeabi-v7a.apk">نزّل نسخة الأجهزة الأقدم</a></p>
+      <p class="old" id="others">لو الملف ما اتثبت: <a id="alt64" href="https://ynfufmznhrdoggiyjrkx.supabase.co/storage/v1/object/public/releases/wansa-live-arm64-v8a.apk">arm64 (الجديدة)</a> · <a id="alt32" href="https://ynfufmznhrdoggiyjrkx.supabase.co/storage/v1/object/public/releases/wansa-live-armeabi-v7a.apk">armv7 (الأقدم)</a> · <a id="altuni" href="https://ynfufmznhrdoggiyjrkx.supabase.co/storage/v1/object/public/releases/wansa-live-universal.apk">الكل (بيشتغل في أي تلفون، ملف أكبر)</a></p>
+      <p class="old">بتشتغل على أندرويد 7.0 وما فوق.</p>
     </section>
     <footer>
       ونسة تطبيق مجاني من جنوب السودان.<br>
@@ -92,7 +93,36 @@
   </main>
   <script>
   (function () {
-    var APK = "https://ynfufmznhrdoggiyjrkx.supabase.co/storage/v1/object/public/releases/wansa-live.apk";
+    var BASE = "https://ynfufmznhrdoggiyjrkx.supabase.co/storage/v1/object/public/releases/";
+    var FILES = { arm64: "wansa-live-arm64-v8a.apk", armv7: "wansa-live-armeabi-v7a.apk", x64: "wansa-live-x86_64.apk", universal: "wansa-live-universal.apk" };
+    var APK = BASE + FILES.universal; // safe default until the CPU is known (works on every phone)
+    var dl = document.getElementById("dl");
+
+    // Pick the right file from the CPU the browser reports. Unknown -> universal (always installs).
+    function pick(arch, bits) {
+      arch = (arch || "").toLowerCase();
+      if (arch === "arm") return String(bits) === "32" ? "armv7" : "arm64";
+      if (arch === "x86") return String(bits) === "64" ? "x64" : "universal";
+      return null;
+    }
+    function fromPlatform() {
+      var p = ((navigator.platform || "") + " " + (navigator.userAgent || "")).toLowerCase();
+      if (/aarch64|arm64|armv8[^l]|armv9/.test(p)) return "arm64";
+      if (/armv7|armv6|armeabi/.test(p)) return "armv7";
+      if (/x86_64|x64|amd64/.test(p)) return "x64";
+      return "universal"; // incl. 'armv8l' (could be a 32-bit-only system) -> universal is the safe choice
+    }
+    function apply(kind) {
+      APK = BASE + FILES[kind];
+      dl.href = APK;
+    }
+    apply(fromPlatform());
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      navigator.userAgentData.getHighEntropyValues(["architecture", "bitness"]).then(function (v) {
+        var k = pick(v.architecture, v.bitness);
+        if (k) apply(k);
+      }).catch(function () {});
+    }
     var ua = navigator.userAgent || "";
     var bot = /bot|crawler|spider|preview|facebookexternalhit|Facebot|Twitterbot|Slackbot|Telegram|LinkedInBot|Discordbot|Applebot|Googlebot|vkShare|Pinterest|redditbot|Embedly|Quora/i.test(ua);
     var inApp = /FBAN|FBAV|FB_IAB|FB4A|FBIOS|Instagram|WhatsApp|Line\/|Messenger|Twitter/i.test(ua);
@@ -116,13 +146,13 @@
     setTimeout(function () {
       var a = document.createElement("a");
       a.href = APK;
-      a.setAttribute("download", "wansa-1.5.0.apk");
+      a.setAttribute("download", "wansa-1.5.2.apk");
       a.rel = "noopener";
       document.body.appendChild(a);
       a.click();
       a.remove();
       status.textContent = "إذا التنزيل ما بدأ، اضغط الزر تحت.";
-    }, 250);
+    }, 700);
   })();
   </script>
 </body>
