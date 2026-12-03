@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ونسة - تأكيد الحساب</title>
+  <meta name="description" content="تأكيد حسابك في ونسة.">
+  <meta name="theme-color" content="#0e7c66">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/favicon-32.png" type="image/png">
+  <style>
+    :root{--teal:#0e7c66;--teal-dark:#085f4e;--deep:#043f34;--mint:#e7f6f2;--ink:#10211c;--muted:#4a635c;--line:#d5e4df;--card:#fff;--err:#9b1c1c;--errbg:#fdecec;--ok:#0b5f3b;--okbg:#e7f6ef}
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{font-family:"Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif;background:linear-gradient(180deg,#f3faf8,#eef5f3 40%,#f4f7f6);color:var(--ink);line-height:1.65;min-height:100vh}
+    .wrap{width:min(28rem,calc(100% - 2rem));margin:0 auto;padding:1.4rem 0 2.4rem}
+    header{display:flex;align-items:center;gap:.8rem;margin-bottom:1.1rem}
+    header img{width:56px;height:56px;border-radius:16px;box-shadow:0 8px 20px rgba(4,63,52,.18)}
+    header h1{font-size:1.7rem;margin:0;line-height:1.2}
+    header p{margin:.1rem 0 0;color:var(--muted);font-size:.95rem}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.15rem 1.15rem 1.25rem;box-shadow:0 10px 32px rgba(16,33,28,.07)}
+    h2{margin:0 0 .4rem;font-size:1.2rem}
+    .lead{margin:0 0 1rem;color:var(--muted);font-size:.95rem}
+    .en{margin:.15rem 0 0;color:var(--muted);font-size:.85rem;direction:ltr;text-align:left}
+    label{display:block;font-weight:700;margin:.7rem 0 .3rem;font-size:.95rem}
+    input[type=password],input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;font-size:1rem;font-family:inherit;direction:ltr;text-align:left;background:#fff}
+    input:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+    .btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:14px;padding:.95rem 1rem;font-weight:800;font-size:1.12rem;cursor:pointer;font-family:inherit;margin-top:1rem}
+    .btn-main{background:var(--teal);color:#fff;box-shadow:0 8px 18px rgba(14,124,102,.28)}
+    .btn-main:active{background:var(--teal-dark)}
+    .btn-main:disabled{opacity:.6;cursor:not-allowed}
+    .msg{display:none;margin:0 0 1rem;padding:.7rem .8rem;border-radius:12px;font-size:.95rem}
+    .msg.err{display:block;background:var(--errbg);color:var(--err)}
+    .msg.ok{display:block;background:var(--okbg);color:var(--ok)}
+    .msg.info{display:block;background:var(--mint);color:var(--teal-dark)}
+    #formwrap,#success{display:none}
+    footer{margin:1.2rem 8px 0;text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--teal-dark)}
+
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <img src="../assets/wansa-icon-192.png" width="56" height="56" alt="ونسة">
+      <div>
+        <h1>ونسة</h1>
+        <p>تأكيد الحساب</p>
+      </div>
+    </header>
+    <section class="card">
+      <p class="msg info" id="status">جاري تأكيد الحساب…</p>
+      <div id="success">
+        <h2>تم تأكيد حسابك</h2>
+        <p class="lead">ارجع لونسة وادخل بإيميلك وكلمة السر.<span class="en">Your email is confirmed. Open Wansa and sign in.</span></p>
+      </div>
+    </section>
+    <footer>
+      ونسة تطبيق مجاني من جنوب السودان.<br>
+      <a href="../get/index.html">تحميل ونسة</a>
+      ·
+      <a href="../index.html">صفحة ونسة</a>
+    </footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  (function () {
+    var SUPABASE_URL = 'https://ynfufmznhrdoggiyjrkx.supabase.co';
+    var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InluZnVmbXpuaHJkb2dnaXlqcmt4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzY1MTgsImV4cCI6MjExMTM1MjUxOH0.aDTtbr02cfrwdrv3aVpDnwNA0MescPHdSsSbDalNwVs';
+    var statusEl = document.getElementById("status");
+    var success = document.getElementById("success");
+
+    function show(kind, text) {
+      statusEl.className = "msg " + kind;
+      statusEl.textContent = text;
+      statusEl.style.display = "block";
+    }
+    function arabicError(err) {
+      var s = (err && (err.message || err.error_description || err.error)) || "";
+      s = String(s);
+      var code = (err && (err.code || err.error_code)) || "";
+      if (/expired|otp_expired|access_denied/i.test(s + code))
+        return "رابط التأكيد انتهى. ارجع لونسة واضغط «أعد إرسال الرسالة».";
+      if (/invalid|token|not authorized|403|401/i.test(s + code))
+        return "رابط التأكيد مو صحيح أو اناستخدم من قبل. اطلب رسالة جديدة من التطبيق.";
+      if (/rate|429/i.test(s + code))
+        return "حاولنا كتير في وقت قصير. جرّب بعد شوية.";
+      if (/network|fetch|Failed to fetch/i.test(s))
+        return "في مشكلة في الشبكة. جرّب تاني.";
+      return "ما قدرنا نأكّد الحساب من الرابط ده. اطلب رسالة جديدة من ونسة.";
+    }
+
+    function ok() {
+      show("ok", "تم تأكيد حسابك. ارجع لونسة وادخل بإيميلك وكلمة السر.");
+      success.style.display = "block";
+    }
+
+    if (typeof supabase === "undefined" || !supabase.createClient) {
+      show("err", "ما قدرنا نحمّل الصفحة. افتحها من متصفح التلفون وجرّب تاني.");
+      return;
+    }
+
+    var client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { detectSessionInUrl: true, flowType: "pkce", persistSession: false, autoRefreshToken: false }
+    });
+
+    async function boot() {
+      var qs = new URLSearchParams(location.search);
+      var hash = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+      var err = qs.get("error_description") || qs.get("error") || hash.get("error_description") || hash.get("error");
+      if (err) { show("err", arabicError({ message: err, code: qs.get("error_code") || hash.get("error_code") })); return; }
+      var tokenHash = qs.get("token_hash") || hash.get("token_hash");
+      var typ = qs.get("type") || hash.get("type") || "signup";
+      var code = qs.get("code");
+      var hasToken = !!(hash.get("access_token") || hash.get("refresh_token"));
+      try {
+        if (tokenHash) {
+          var v = await client.auth.verifyOtp({ token_hash: tokenHash, type: typ });
+          if (v.error) throw v.error;
+          ok();
+          return;
+        }
+        if (code) {
+          var x = await client.auth.exchangeCodeForSession(code);
+          if (x.error) throw x.error;
+          ok();
+          return;
+        }
+        var sess = await client.auth.getSession();
+        if (sess.data && sess.data.session) { ok(); return; }
+        if (hasToken) { ok(); return; }
+        show("info", "افتح رابط التأكيد من إيميلك عشان يتم الحساب.");
+      } catch (e) {
+        show("err", arabicError(e));
+      }
+    }
+    boot();
+  })();
+  </script>
+</body>
+</html>
