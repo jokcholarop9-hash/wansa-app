@@ -5,38 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ونسة - تأكيد الحساب</title>
   <meta name="description" content="تأكيد حسابك في ونسة.">
-  <meta name="theme-color" content="#0e7c66">
+  <meta name="theme-color" content="#c8692f">
   <meta name="robots" content="noindex">
   <link rel="icon" href="../assets/favicon-32.png" type="image/png">
   <style>
-    :root{--teal:#0e7c66;--teal-dark:#085f4e;--deep:#043f34;--mint:#e7f6f2;--ink:#10211c;--muted:#4a635c;--line:#d5e4df;--card:#fff;--err:#9b1c1c;--errbg:#fdecec;--ok:#0b5f3b;--okbg:#e7f6ef}
+    :root{--teal:#c8692f;--teal-dark:#a4521f;--deep:#1c2b44;--mint:#fbeee3;--ink:#15202e;--muted:#66707f;--line:#e8e3dc;--card:#fff;--err:#9b1c1c;--errbg:#fdecec;--ok:#0b5f3b;--okbg:#e7f6ef}
     *{box-sizing:border-box}
     html,body{margin:0;padding:0}
-    body{font-family:"Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif;background:linear-gradient(180deg,#f3faf8,#eef5f3 40%,#f4f7f6);color:var(--ink);line-height:1.65;min-height:100vh}
+    body{font-family:"Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif;background:linear-gradient(180deg,#faf7f3,#f6f1ea 40%,#f6f1ea);color:var(--ink);line-height:1.65;min-height:100vh}
     .wrap{width:min(28rem,calc(100% - 2rem));margin:0 auto;padding:1.4rem 0 2.4rem}
     header{display:flex;align-items:center;gap:.8rem;margin-bottom:1.1rem}
-    header img{width:56px;height:56px;border-radius:16px;box-shadow:0 8px 20px rgba(4,63,52,.18)}
+    header img{width:56px;height:56px;border-radius:16px;box-shadow:0 8px 20px rgba(28,43,68,.18)}
     header h1{font-size:1.7rem;margin:0;line-height:1.2}
     header p{margin:.1rem 0 0;color:var(--muted);font-size:.95rem}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.15rem 1.15rem 1.25rem;box-shadow:0 10px 32px rgba(16,33,28,.07)}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.15rem 1.15rem 1.25rem;box-shadow:0 10px 32px rgba(21,32,46,.07)}
     h2{margin:0 0 .4rem;font-size:1.2rem}
     .lead{margin:0 0 1rem;color:var(--muted);font-size:.95rem}
     .en{margin:.15rem 0 0;color:var(--muted);font-size:.85rem;direction:ltr;text-align:left}
-    label{display:block;font-weight:700;margin:.7rem 0 .3rem;font-size:.95rem}
-    input[type=password],input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;font-size:1rem;font-family:inherit;direction:ltr;text-align:left;background:#fff}
-    input:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+    .detail{margin:.4rem 0 0;color:var(--muted);font-size:.8rem;direction:ltr;text-align:left;word-break:break-word}
     .btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:14px;padding:.95rem 1rem;font-weight:800;font-size:1.12rem;cursor:pointer;font-family:inherit;margin-top:1rem}
-    .btn-main{background:var(--teal);color:#fff;box-shadow:0 8px 18px rgba(14,124,102,.28)}
+    .btn-main{background:var(--teal);color:#fff;box-shadow:0 8px 18px rgba(200,105,47,.28)}
     .btn-main:active{background:var(--teal-dark)}
     .btn-main:disabled{opacity:.6;cursor:not-allowed}
     .msg{display:none;margin:0 0 1rem;padding:.7rem .8rem;border-radius:12px;font-size:.95rem}
     .msg.err{display:block;background:var(--errbg);color:var(--err)}
     .msg.ok{display:block;background:var(--okbg);color:var(--ok)}
     .msg.info{display:block;background:var(--mint);color:var(--teal-dark)}
-    #formwrap,#success{display:none}
+    #ready,#success{display:none}
     footer{margin:1.2rem 8px 0;text-align:center;color:var(--muted);font-size:.85rem}
     footer a{color:var(--teal-dark)}
-
   </style>
 </head>
 <body>
@@ -49,7 +46,13 @@
       </div>
     </header>
     <section class="card">
-      <p class="msg info" id="status">جاري تأكيد الحساب…</p>
+      <p class="msg info" id="status">جاري تحميل الصفحة…</p>
+      <p class="detail" id="detail" hidden></p>
+      <div id="ready">
+        <h2>تأكيد حسابك</h2>
+        <p class="lead">لو عندك الكود في تطبيق ونسة، أدخله هناك أسهل. وإلا اضغط الزر تحت عشان يتم الحساب.<span class="en">Prefer the 6-digit code in the Wansa app. Or tap the button below to confirm this email.</span></p>
+        <button class="btn btn-main" id="confirmbtn" type="button">تأكيد الحساب</button>
+      </div>
       <div id="success">
         <h2>تم تأكيد حسابك</h2>
         <p class="lead">ارجع لونسة وادخل بإيميلك وكلمة السر.<span class="en">Your email is confirmed. Open Wansa and sign in.</span></p>
@@ -68,31 +71,43 @@
     var SUPABASE_URL = 'https://ynfufmznhrdoggiyjrkx.supabase.co';
     var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InluZnVmbXpuaHJkb2dnaXlqcmt4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzY1MTgsImV4cCI6MjExMTM1MjUxOH0.aDTtbr02cfrwdrv3aVpDnwNA0MescPHdSsSbDalNwVs';
     var statusEl = document.getElementById("status");
+    var detailEl = document.getElementById("detail");
+    var ready = document.getElementById("ready");
     var success = document.getElementById("success");
+    var btn = document.getElementById("confirmbtn");
 
-    function show(kind, text) {
+    function show(kind, text, detail) {
       statusEl.className = "msg " + kind;
       statusEl.textContent = text;
       statusEl.style.display = "block";
+      if (detail) { detailEl.hidden = false; detailEl.textContent = detail; }
+      else { detailEl.hidden = true; detailEl.textContent = ""; }
     }
     function arabicError(err) {
       var s = (err && (err.message || err.error_description || err.error)) || "";
       s = String(s);
       var code = (err && (err.code || err.error_code)) || "";
       if (/expired|otp_expired|access_denied/i.test(s + code))
-        return "رابط التأكيد انتهى. ارجع لونسة واضغط «أعد إرسال الرسالة».";
-      if (/invalid|token|not authorized|403|401/i.test(s + code))
-        return "رابط التأكيد مو صحيح أو اناستخدم من قبل. اطلب رسالة جديدة من التطبيق.";
+        return "رابط التأكيد انتهى. ارجع لونسة واطلب كود جديد.";
+      if (/invalid|token|not authorized|403|401|pkce|code verifier|code_verifier/i.test(s + code))
+        return "رابط التأكيد مو صحيح أو اناستخدم من قبل. اطلب كود جديد من التطبيق.";
       if (/rate|429/i.test(s + code))
         return "حاولنا كتير في وقت قصير. جرّب بعد شوية.";
       if (/network|fetch|Failed to fetch/i.test(s))
         return "في مشكلة في الشبكة. جرّب تاني.";
-      return "ما قدرنا نأكّد الحساب من الرابط ده. اطلب رسالة جديدة من ونسة.";
+      return "ما قدرنا نأكّد الحساب من الرابط ده. اطلب كود جديد من ونسة.";
     }
-
+    function rawDetail(err) {
+      if (!err) return "";
+      var parts = [];
+      if (err.error_code || err.code) parts.push(String(err.error_code || err.code));
+      if (err.error_description || err.message || err.error) parts.push(String(err.error_description || err.message || err.error));
+      return parts.join(" — ");
+    }
     function ok() {
-      show("ok", "تم تأكيد حسابك. ارجع لونسة وادخل بإيميلك وكلمة السر.");
+      ready.style.display = "none";
       success.style.display = "block";
+      show("ok", "تم تأكيد حسابك. ارجع لونسة وادخل بإيميلك وكلمة السر.");
     }
 
     if (typeof supabase === "undefined" || !supabase.createClient) {
@@ -101,39 +116,73 @@
     }
 
     var client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { detectSessionInUrl: true, flowType: "pkce", persistSession: false, autoRefreshToken: false }
+      auth: { detectSessionInUrl: true, flowType: "implicit", persistSession: false, autoRefreshToken: false }
     });
 
+    var qs = new URLSearchParams(location.search);
+    var hash = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+    var pendingTokenHash = qs.get("token_hash") || hash.get("token_hash") || "";
+    var pendingType = qs.get("type") || hash.get("type") || "signup";
+    var pendingCode = qs.get("code") || "";
+    var hasHashToken = !!(hash.get("access_token") || hash.get("refresh_token"));
+
+    async function alreadyConfirmed() {
+      var sess = await client.auth.getSession();
+      return !!(sess.data && sess.data.session);
+    }
+
     async function boot() {
-      var qs = new URLSearchParams(location.search);
-      var hash = new URLSearchParams((location.hash || "").replace(/^#/, ""));
       var err = qs.get("error_description") || qs.get("error") || hash.get("error_description") || hash.get("error");
-      if (err) { show("err", arabicError({ message: err, code: qs.get("error_code") || hash.get("error_code") })); return; }
-      var tokenHash = qs.get("token_hash") || hash.get("token_hash");
-      var typ = qs.get("type") || hash.get("type") || "signup";
-      var code = qs.get("code");
-      var hasToken = !!(hash.get("access_token") || hash.get("refresh_token"));
+      if (err) {
+        var payload = { message: err, error_description: qs.get("error_description") || hash.get("error_description") || err, code: qs.get("error_code") || hash.get("error_code"), error_code: qs.get("error_code") || hash.get("error_code") };
+        show("err", arabicError(payload), rawDetail(payload));
+        return;
+      }
       try {
-        if (tokenHash) {
-          var v = await client.auth.verifyOtp({ token_hash: tokenHash, type: typ });
+        if (pendingTokenHash || pendingCode || hasHashToken) {
+          if (await alreadyConfirmed()) { ok(); return; }
+          hideToReady();
+          return;
+        }
+        if (await alreadyConfirmed()) { ok(); return; }
+        show("info", "افتح رابط التأكيد من إيميلك، أو أدخل الكود في تطبيق ونسة.");
+      } catch (e) {
+        show("err", arabicError(e), rawDetail(e));
+      }
+    }
+
+    function hideToReady() {
+      statusEl.className = "msg";
+      statusEl.style.display = "none";
+      ready.style.display = "block";
+    }
+
+    btn.addEventListener("click", async function () {
+      btn.disabled = true;
+      show("info", "جاري تأكيد الحساب…");
+      try {
+        if (pendingTokenHash) {
+          var typ = pendingType;
+          if (typ !== "signup" && typ !== "email" && typ !== "invite" && typ !== "magiclink" && typ !== "email_change") typ = "signup";
+          var v = await client.auth.verifyOtp({ token_hash: pendingTokenHash, type: typ });
           if (v.error) throw v.error;
           ok();
           return;
         }
-        if (code) {
-          var x = await client.auth.exchangeCodeForSession(code);
-          if (x.error) throw x.error;
-          ok();
+        if (pendingCode) {
+          show("err", "الرابط ده مفروض يتأكد من تطبيق ونسة. أدخل الكود هناك، أو اطلب كود جديد.", "PKCE code present; no code_verifier on this page");
+          btn.disabled = false;
           return;
         }
-        var sess = await client.auth.getSession();
-        if (sess.data && sess.data.session) { ok(); return; }
-        if (hasToken) { ok(); return; }
-        show("info", "افتح رابط التأكيد من إيميلك عشان يتم الحساب.");
+        if (await alreadyConfirmed()) { ok(); return; }
+        show("err", "ما لقينا رابط تأكيد صالح. اطلب كود جديد من ونسة.");
+        btn.disabled = false;
       } catch (e) {
-        show("err", arabicError(e));
+        show("err", arabicError(e), rawDetail(e));
+        btn.disabled = false;
       }
-    }
+    });
+
     boot();
   })();
   </script>
